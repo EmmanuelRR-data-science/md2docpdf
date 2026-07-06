@@ -58,3 +58,15 @@ class PDFConversionError(MarkdownConverterError):
     ):
         super().__init__(message)
 
+
+class AuthenticationError(MarkdownConverterError):
+    """Excepción lanzada cuando falla la autenticación (Google o JWT)."""
+    def __init__(
+        self,
+        message: str = (
+            "No se pudo autenticar la sesión. Por favor, "
+            "inicia sesión de nuevo."
+        )
+    ):
+        super().__init__(message)
+

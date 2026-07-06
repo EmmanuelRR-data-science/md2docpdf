@@ -27,22 +27,32 @@ Este documento detalla los requerimientos funcionales y no funcionales para la a
 * **RF-3.3:** Mensajes de usuario en lenguaje natural y accionables en español.
 * **RF-3.4:** Registro técnico detallado (`logger.exception`) guardado únicamente en logs internos del servidor.
 
+### RF-4: Autenticación e Historial de Usuarios
+* **RF-4.1:** Autenticación con un solo clic mediante **Google OAuth2** (botón interactivo en el frontend).
+* **RF-4.2:** Manejo de sesiones de usuario en el backend y frontend mediante tokens web JSON (**JWT**) seguros.
+* **RF-4.3:** Persistencia del perfil del usuario (nombre, correo de Google, ID) e historial de conversiones ejecutadas.
+
 ---
 
 ## 2. Requerimientos No Funcionales (RNF)
 
-### RNF-1: Plataforma y Entorno
+## RNF-1: Plataforma y Entorno
 * **RNF-1.1:** **Desarrollo Local:** Compatibilidad total para ejecutarse en Windows localmente.
 * **RNF-1.2:** **Producción Dockerizada:** Contenerización de la app completa usando Docker, permitiendo su despliegue inmediato en entornos Linux (VPS).
 * **RNF-1.3:** **Dependencia del Sistema:** Pandoc debe estar instalado y disponible en el Path del sistema o en la imagen Docker de producción.
 
-### RNF-2: Stack Tecnológico y Estándares
+## RNF-2: Stack Tecnológico y Estándares
 * **RNF-2.1:** **Lenguaje:** Python 3.11+.
 * **RNF-2.2:** **Framework Web:** FastAPI (para el backend) y Jinja2/HTML/CSS Vanilla (para el frontend).
 * **RNF-2.3:** **Gestión de dependencias:** Gestionado exclusivamente con **uv** (`pyproject.toml`).
 * **RNF-2.4:** **Calidad de Código:** Uso obligatorio de **Ruff** para linting y formateo.
 * **RNF-2.5:** **Arquitectura:** Estructura limpia por capas (Routers, Servicios, Clientes).
 
-### RNF-3: Seguridad
+## RNF-3: Seguridad
 * **RNF-3.1:** Sanitización de nombres de archivo cargados para evitar ataques de inyección de rutas (Path Traversal).
 * **RNF-3.2:** Almacenamiento temporal seguro de archivos procesados y eliminación periódica o tras su descarga.
+* **RNF-3.3:** Secretos y Tokens: Ninguna credencial (como llaves de Google, llaves de JWT o contraseñas de BD) debe estar quemada en el código. Se usarán exclusivamente archivos `.env` protegidos en el servidor.
+
+## RNF-4: Infraestructura de Datos
+* **RNF-4.1:** **Motor de Base de Datos:** Persistencia utilizando **PostgreSQL**.
+* **RNF-4.2:** **Aislamiento de Puertos:** El puerto de PostgreSQL no debe exponerse a internet. La comunicación con FastAPI se realizará únicamente a través de la red interna privada de Docker (Docker bridge).

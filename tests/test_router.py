@@ -1,5 +1,8 @@
+from unittest.mock import AsyncMock
+
 from fastapi.testclient import TestClient
 
+from app.core.db import get_db
 from app.core.exceptions import (
     FileTooLargeError,
     PandocConversionError,
@@ -7,7 +10,9 @@ from app.core.exceptions import (
     PDFConversionError,
     PDFConversionNotAvailableError,
 )
+from app.core.models import UsageLog, User  # noqa: F401
 from app.main import app
+from app.routers.auth import get_current_user
 from app.routers.conversion import get_conversion_service
 from app.services.conversion_service import ConversionService
 
@@ -38,8 +43,23 @@ class MockConversionService(ConversionService):
         return b"fake_docx_bytes"
 
 
-# Inyectar el mock en la aplicación de pruebas
+# Mock del usuario autenticado
+mock_user = User(
+    id="test-user-uuid",
+    email="test@domain.com",
+    name="Test User",
+    google_id="123456789"
+)
+
+# Mock de base de datos asíncrona
+async def mock_get_db():
+    db = AsyncMock()
+    yield db
+
+# Inyectar mocks en la aplicación de pruebas
 app.dependency_overrides[get_conversion_service] = lambda: MockConversionService()
+app.dependency_overrides[get_current_user] = lambda: mock_user
+app.dependency_overrides[get_db] = mock_get_db
 
 
 def test_status_endpoint():

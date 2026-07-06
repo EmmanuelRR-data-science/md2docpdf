@@ -2,9 +2,13 @@ import pathlib
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import Response
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import logger, settings
+from app.core.db import get_db
 from app.core.exceptions import FileTooLargeError, InvalidMarkdownError
+from app.core.models import UsageLog, User
+from app.routers.auth import get_current_user
 from app.services.conversion_service import ConversionService
 
 router = APIRouter(prefix="/api/v1")
@@ -30,20 +34,14 @@ async def get_status(
 async def convert_markdown(
     file: UploadFile = File(...),
     format: str = Query("docx", description="Formato de salida: docx o pdf"),
-    service: ConversionService = Depends(get_conversion_service)
+    service: ConversionService = Depends(get_conversion_service),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
 ) -> Response:
-    """Carga un archivo .md y retorna el documento convertido (Word o PDF).
-
-    Args:
-        file: Archivo .md cargado por el usuario.
-        format: Formato deseado de salida (docx / pdf).
-        service: Instancia del ConversionService.
-
-    Returns:
-        Response conteniendo los bytes del archivo generado.
-    """
+    """Carga un archivo .md y retorna el documento convertido (Word o PDF)."""
     logger.info(
-        f"Petición de conversión recibida para {file.filename} (Formato: {format})"
+        f"Conversión comercial para {current_user.email} - archivo {file.filename} "
+        f"(Formato solicitado: {format})"
     )
 
     # Validar que el formato de salida sea soportado
@@ -97,6 +95,21 @@ async def convert_markdown(
 
     # Ejecutar la conversión
     file_bytes = service.convert_document(md_text, output_format=out_format)
+
+    # Registrar la auditoría de uso en la base de datos
+    try:
+        log = UsageLog(
+            user_id=current_user.id,
+            format=out_format,
+            file_size=file_size
+        )
+        db.add(log)
+        await db.commit()
+        logger.info(f"Auditoría registrada para conversión de {current_user.email}")
+    except Exception as e:
+        logger.error(f"No se pudo guardar la auditoría de conversión en BD: {e}")
+        # No bloqueamos la descarga del usuario si falla la auditoría temporalmente
+        await db.rollback()
 
     # Generar un nombre de salida seguro
     original_stem = file_path.stem

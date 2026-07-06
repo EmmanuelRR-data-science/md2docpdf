@@ -1,12 +1,16 @@
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+import app.core.models  # noqa: F401
 from app.core.config import logger, settings
+from app.core.db import Base, engine
 from app.core.exceptions import (
+    AuthenticationError,
     FileTooLargeError,
     InvalidMarkdownError,
     MarkdownConverterError,
@@ -15,12 +19,29 @@ from app.core.exceptions import (
     PDFConversionError,
     PDFConversionNotAvailableError,
 )
+from app.routers.auth import router as auth_router
 from app.routers.conversion import router as conversion_router
+
+
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    """Gestor de ciclo de vida para inicializar dependencias (Base de Datos)."""
+    logger.info("Inicializando tablas de base de datos asíncronas...")
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        logger.info("Base de datos inicializada correctamente.")
+    except Exception as e:
+        logger.error(f"Fallo al conectar e inicializar base de datos: {e}")
+    yield
+    logger.info("Apagando aplicación...")
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.API_VERSION,
-    description="API de conversión de archivos Markdown a Word (.docx)"
+    description="API de conversión de archivos Markdown a Word/PDF (Micro-SaaS)",
+    lifespan=lifespan
 )
 
 # Configurar middleware CORS
@@ -49,6 +70,8 @@ async def markdown_converter_exception_handler(
         status_code = 422
     elif isinstance(exc, (PandocNotInstalledError, PDFConversionNotAvailableError)):
         status_code = 503
+    elif isinstance(exc, AuthenticationError):
+        status_code = 401
 
     logger.error(
         f"Excepción controlada capturada [{exc.__class__.__name__}]: {exc.message}"
@@ -85,11 +108,11 @@ async def general_exception_handler(
     )
 
 
-# Registrar los routers de la API primero
+# Registrar los routers de la API
+app.include_router(auth_router)
 app.include_router(conversion_router)
 
 # Montar el frontend estático al final
-# Esto permite servir index.html, style.css y app.js en la raíz de forma transparente.
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if not os.path.exists(static_dir):
     os.makedirs(static_dir, exist_ok=True)

@@ -27,6 +27,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const pdfUnavailableMsg = document.getElementById("pdf-unavailable-msg");
     const formatRadios = document.getElementsByName("output-format");
 
+    // Elementos de Autenticación / SaaS
+    const loginPromptCard = document.getElementById("login-prompt-card");
+    const converterCard = document.getElementById("converter-card");
+    const loginGoogleBtnNav = document.getElementById("login-google-btn-nav");
+    const userInfoDisplay = document.getElementById("user-info-display");
+    const userNameDisplay = document.getElementById("user-name-display");
+    const userPlanBadge = document.getElementById("user-plan-badge");
+
     let selectedFile = null;
     let progressInterval = null;
     let pdfAvailable = false;
@@ -37,31 +45,64 @@ document.addEventListener("DOMContentLoaded", () => {
         pdf: null
     };
 
-    // --- 1. Consultar estado del servidor al cargar la página ---
-    fetch("/api/v1/status")
+    // --- 0. Verificar el estado de autenticación ---
+    fetch("/api/v1/auth/me")
         .then(response => response.json())
         .then(data => {
-            if (data && data.pdf_available) {
-                pdfAvailable = true;
-                formatOptionPdf.classList.remove("disabled");
-                pdfUnavailableMsg.classList.add("hidden");
-                const radioPdf = document.querySelector('input[name="output-format"][value="pdf"]');
-                if (radioPdf) radioPdf.disabled = false;
+            if (data && data.logged_in) {
+                // El usuario está logueado -> Mostrar zona de conversión
+                loginPromptCard.classList.add("hidden");
+                converterCard.classList.remove("hidden");
+                loginGoogleBtnNav.classList.add("hidden");
+                userInfoDisplay.classList.remove("hidden");
+                
+                // Mostrar datos del usuario
+                userNameDisplay.textContent = data.name || data.email;
+                userPlanBadge.textContent = data.plan_type || "free";
+                userPlanBadge.className = `user-plan-badge plan-${(data.plan_type || "free").toLowerCase()}`;
+
+                // Cargar soporte de conversión PDF
+                checkConversionStatus();
             } else {
-                pdfAvailable = false;
-                formatOptionPdf.classList.add("disabled");
-                pdfUnavailableMsg.classList.remove("hidden");
-                const radioPdf = document.querySelector('input[name="output-format"][value="pdf"]');
-                if (radioPdf) radioPdf.disabled = true;
+                // El usuario es anónimo -> Mostrar prompt de login
+                loginPromptCard.classList.remove("hidden");
+                converterCard.classList.add("hidden");
+                loginGoogleBtnNav.classList.remove("hidden");
+                userInfoDisplay.classList.add("hidden");
             }
         })
         .catch(err => {
-            console.error("No se pudo obtener el estado de soporte PDF:", err);
-            // Fallback seguro: deshabilitar por defecto
-            pdfAvailable = false;
-            formatOptionPdf.classList.add("disabled");
-            pdfUnavailableMsg.classList.remove("hidden");
+            console.error("Error al validar sesión del usuario:", err);
+            loginPromptCard.classList.remove("hidden");
+            converterCard.classList.add("hidden");
         });
+
+    function checkConversionStatus() {
+        // --- 1. Consultar estado del servidor al cargar la página ---
+        fetch("/api/v1/status")
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.pdf_available) {
+                    pdfAvailable = true;
+                    formatOptionPdf.classList.remove("disabled");
+                    pdfUnavailableMsg.classList.add("hidden");
+                    const radioPdf = document.querySelector('input[name="output-format"][value="pdf"]');
+                    if (radioPdf) radioPdf.disabled = false;
+                } else {
+                    pdfAvailable = false;
+                    formatOptionPdf.classList.add("disabled");
+                    pdfUnavailableMsg.classList.remove("hidden");
+                    const radioPdf = document.querySelector('input[name="output-format"][value="pdf"]');
+                    if (radioPdf) radioPdf.disabled = true;
+                }
+            })
+            .catch(err => {
+                console.error("No se pudo obtener el estado de soporte PDF:", err);
+                pdfAvailable = false;
+                formatOptionPdf.classList.add("disabled");
+                pdfUnavailableMsg.classList.remove("hidden");
+            });
+    };
 
     // --- 2. Lógica interactiva del selector de formatos ---
     [formatOptionDocx, formatOptionPdf].forEach(optionEl => {

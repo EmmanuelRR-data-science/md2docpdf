@@ -9,6 +9,10 @@ dependencies = [
     "uvicorn[standard]>=0.22.0",
     "python-multipart>=0.0.6",
     "pydantic>=2.0.0",
+    "sqlalchemy>=2.0.0",
+    "asyncpg>=0.28.0",
+    "pyjwt>=2.8.0",
+    "httpx>=0.24.0",
 ]
 
 [project.optional-dependencies]

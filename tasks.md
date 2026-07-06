@@ -46,3 +46,12 @@ Este documento sirve como la lista de control de desarrollo (checklist) que guia
 - [ ] **Tarea 8.3:** Agregar excepciones de PDF en `app/core/exceptions.py` y actualizar el endpoint `/api/v1/convert` para soportar el formato. Crear un nuevo endpoint de status `/api/v1/status` que informe sobre la disponibilidad del convertidor PDF.
 - [ ] **Tarea 8.4:** Modificar el Frontend (HTML, CSS y JS) para permitir seleccionar el formato, verificar la salud del servidor al cargar la página (habilitando/deshabilitando la opción de PDF) y dar soporte a la pantalla de resultados con descarga dual.
 - [ ] **Tarea 8.5:** Actualizar el `Dockerfile` para instalar `libreoffice` en la imagen de producción y realizar pruebas generales de integración.
+
+## Fase 9: Autenticación de Google y Base de Datos PostgreSQL
+- [ ] **Tarea 9.1:** Configurar la base de datos PostgreSQL en `docker-compose.yml` usando una red bridge interna segura y mapear volúmenes persistentes.
+- [ ] **Tarea 9.2:** Crear un archivo de configuración `.env.example` y documentar las variables de entorno de Google OAuth2 y claves secretas JWT.
+- [ ] **Tarea 9.3:** Implementar la conexión de base de datos asíncrona usando SQLAlchemy y declarar los modelos de datos para Usuarios, Suscripciones e Historial de conversiones.
+- [ ] **Tarea 9.4:** Implementar el servicio `AuthService` para verificar los tokens JWT de Google y emitir tokens JWT propios.
+- [ ] **Tarea 9.5:** Crear el router de autenticación (`app/routers/auth.py`) con endpoints `/auth/google`, `/auth/callback` y `/auth/me`.
+- [ ] **Tarea 9.6:** Modificar el frontend (`index.html`, `style.css`, `app.js`) para integrar el botón "Iniciar Sesión con Google", manejar la sesión y visualizar el historial del usuario.
+- [ ] **Tarea 9.7:** Desplegar los servicios actualizados en el VPS e integrar migraciones iniciales de base de datos.

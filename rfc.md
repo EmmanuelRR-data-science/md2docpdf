@@ -61,6 +61,12 @@ El servicio implementará un bloque `try...finally` estricto:
 6. Eliminar todos los archivos temporales de forma inmediata en el bloque `finally`.
 7. Enviar los bytes correspondientes en un `Response` de FastAPI.
 
+### 5.5 Flujo de Autenticación con Google y JWT
+1. El frontend inicia el diálogo OAuth2 de Google.
+2. Al recibir el callback de Google con el token, el servicio `AuthService` lo valida en el backend contra las APIs oficiales de Google.
+3. Se verifica si el usuario existe en PostgreSQL. Si no, se crea un nuevo perfil de usuario.
+4. El backend emite un token de sesión JWT firmado y seguro, almacenado en las cabeceras HTTP del cliente para subsecuentes peticiones autorizadas.
+
 ---
 
 ## 6. Consideraciones y Métricas
@@ -68,10 +74,13 @@ El servicio implementará un bloque `try...finally` estricto:
 ### 6.1 Consideraciones de Seguridad
 * **Inyección de Comandos (OS Injection):** Se utilizará el paso seguro de parámetros en `subprocess.run` pasando argumentos como lista y desactivando `shell=True` para evitar cualquier inyección a través de nombres de archivos o contenido, tanto en Pandoc como en LibreOffice.
 * **Sanitización:** Los nombres de archivo subidos se renombrarán a identificadores UUID seguros para evitar ataques de *Path Traversal* (`../`).
+* **Aislamiento de la Base de Datos:** De acuerdo con las políticas corporativas del VPS, el contenedor de **PostgreSQL** no expondrá su puerto `5432` a internet. Estará estrictamente confinado dentro de una red bridge privada de Docker, de modo que solo la API de FastAPI pueda comunicarse con él.
+* **Almacenamiento Seguro de Secretos:** Toda la información confidencial (credenciales de Google Cloud, clave secreta JWT, contraseñas de BD) se gestionará a través de variables de entorno mediante un archivo `.env` excluido del control de versiones.
 
 ### 6.2 Métricas de Éxito
 * **Tasa de Conversión Exitosa:** Porcentaje de conversiones exitosas sobre el total de intentos (>99% para Markdown estándar).
 * **Tiempo de Respuesta:** Tiempo transcurrido para la conversión de archivos de hasta 5MB (< 2 segundos para DOCX, < 5 segundos para PDF).
+* **Fidelidad de Autenticación:** Tasa de inicio de sesión exitoso por encima del 99.9%.
 * **Ausencia de Fugas de Disco:** Verificación de que no queden archivos huérfanos en la carpeta temporal tras las ejecuciones.
 
 ---
