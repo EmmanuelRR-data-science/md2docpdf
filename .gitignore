@@ -1,0 +1,10 @@
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+temp_files/
+documento_prueba.md
+*.docx
+*.pdf
+.DS_Store
+.env

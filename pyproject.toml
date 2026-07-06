@@ -1,0 +1,44 @@
+[project]
+name = "app-md-word"
+version = "0.1.0"
+description = "Aplicación web para convertir archivos Markdown (.md) a Word (.docx) respetando formato y usando Pandoc"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.100.0",
+    "uvicorn[standard]>=0.22.0",
+    "python-multipart>=0.0.6",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "ruff>=0.1.0",
+    "httpx>=0.24.0",
+]
+
+[tool.ruff]
+# Directorio raíz del código
+src = ["app"]
+# Longitud máxima de línea
+line-length = 88
+# Configuración de linting
+target-version = "py311"
+
+[tool.ruff.lint]
+# Reglas a habilitar
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade (modernizar python)
+]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+known-first-party = ["app"]

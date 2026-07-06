@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convierte archivos Markdown (.md) a documentos Word (.docx) de forma rápida, segura y local respetando el formato original.">
+    <title>Markdown to Word Converter - Premium Document Tool</title>
+    <!-- Google Fonts: Outfit (títulos) e Inter (texto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-background"></div>
+    
+    <main class="app-container">
+        <header class="app-header">
+            <div class="logo-container">
+                <span class="logo-icon">📝</span>
+                <h1>MD<span>to</span>Word</h1>
+            </div>
+            <p class="app-tagline">Transforma tus notas en documentos corporativos profesionales al instante.</p>
+        </header>
+
+        <section class="converter-card">
+            <div class="drop-zone" id="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="upload-icon">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <h2>Arrastra tu archivo .md aquí</h2>
+                    <p class="or-divider">o</p>
+                    <label for="file-input" class="select-btn">Seleccionar Archivo</label>
+                    <input type="file" id="file-input" accept=".md" class="hidden-input">
+                </div>
+            </div>
+
+            <!-- Panel de estado del archivo seleccionado -->
+            <div class="status-panel hidden" id="status-panel">
+                <div class="file-info">
+                    <span class="file-icon">📄</span>
+                    <div class="file-details">
+                        <span class="file-name" id="file-name">archivo.md</span>
+                        <span class="file-size" id="file-size">0 KB</span>
+                    </div>
+                    <button class="remove-btn" id="remove-btn" aria-label="Quitar archivo">&times;</button>
+                </div>
+
+                <!-- Selector de formato de salida -->
+                <div class="format-selector" id="format-selector">
+                    <span class="format-label">Formato de salida:</span>
+                    <div class="format-options">
+                        <label class="format-option active" id="option-docx">
+                            <input type="radio" name="output-format" value="docx" checked>
+                            <span class="option-icon">📄</span> Word (.docx)
+                        </label>
+                        <label class="format-option" id="option-pdf">
+                            <input type="radio" name="output-format" value="pdf">
+                            <span class="option-icon">📕</span> PDF (.pdf)
+                        </label>
+                    </div>
+                    <p class="format-warning hidden" id="pdf-unavailable-msg">
+                        ⚠️ Conversión a PDF no disponible localmente en Windows (requiere LibreOffice).
+                    </p>
+                </div>
+
+                <!-- Barra de progreso e indicador de estado -->
+                <div class="progress-container hidden" id="progress-container">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <p class="progress-text" id="progress-text">Procesando y convirtiendo...</p>
+                </div>
+
+                <!-- Botón de acción principal -->
+                <button class="action-btn" id="convert-btn">Convertir Documento</button>
+            </div>
+
+            <!-- Panel de éxito y descarga -->
+            <div class="result-panel hidden" id="result-panel">
+                <div class="success-icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="success-icon">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                </div>
+                <h3>¡Conversión Completada!</h3>
+                <p>Tu archivo se ha procesado con éxito respetando toda la estructura del documento.</p>
+                <div class="button-group">
+                    <a href="#" id="download-docx-btn" class="download-btn docx-color">Descargar en Word (.docx)</a>
+                    <a href="#" id="download-pdf-btn" class="download-btn pdf-color hidden">Descargar en PDF (.pdf)</a>
+                    <button id="reset-btn" class="secondary-btn">Convertir otro archivo</button>
+                </div>
+            </div>
+            
+            <!-- Panel de errores amigables -->
+            <div class="error-panel hidden" id="error-panel">
+                <div class="error-icon-wrapper">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="error-icon">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                </div>
+                <h3>Ha ocurrido un inconveniente</h3>
+                <p id="error-message">Detalle del error en lenguaje claro.</p>
+                <button id="error-reset-btn" class="secondary-btn">Intentar de nuevo</button>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <p>Procesamiento 100% privado en tu servidor local/dockerizado • Estilo Estándar Word</p>
+        </footer>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
